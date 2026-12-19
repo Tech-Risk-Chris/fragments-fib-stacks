@@ -6,7 +6,7 @@ I want to understand the stack idea better [i.e. tackling that a certain algorit
 
 ## Response by Claude Code
 
-I haven't compiled FibStack.lean: there's no Lean install in my workspace, and I didn't install one without asking you. Expect some fixes on 4.34.1. The two simp [drive, step, h] lines in drive_succ_none and drive_succ_some are the most likely to break, because they depend on which StateT.run_* / Id simp lemmas your core ships with.
+I haven't compiled FibStackSeeder.lean: there's no Lean install in my workspace, and I didn't install one without asking you. Expect some fixes on 4.34.1. The two simp [drive, step, h] lines in drive_succ_none and drive_succ_some are the most likely to break, because they depend on which StateT.run_* / Id simp lemmas your core ships with.
 
 The file has three versions of Fibonacci. The difference between them is where the pending work lives.
 
@@ -28,4 +28,4 @@ The file only argues that loop and drive compile to loops; it doesn't check. To 
 
 ## Addenda
 
-See [FibStack.lean].
+See [FibStackSeeder.lean].
