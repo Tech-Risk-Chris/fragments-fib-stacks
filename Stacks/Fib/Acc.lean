@@ -60,6 +60,6 @@ theorem fibAcc_eq_fib (n : Nat) : fibAcc n = fib n := by
   rw [h]
   rfl
 
-#eval fibAcc 90              -- 2880067194370816120
+-- #eval fibAcc 90              -- 2880067194370816120 (checked in Tests.lean)
 
 end Fib.Acc

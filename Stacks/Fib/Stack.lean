@@ -141,6 +141,6 @@ theorem drive_done : ∀ (f : Nat) (m : Machine), weight m ≤ f →
 theorem fibStack_eq_fib (n : Nat) : fibStack n (2 ^ n) = fib n :=
   fibStack_of_done n (2 ^ n) (drive_done _ _ (by simp [weight]))
 
-#eval fibStack 20 (2 ^ 20)   -- 6765
+-- #eval fibStack 20 (2 ^ 20)   -- 6765 (checked in Tests.lean)
 
 end Fib.Stack
