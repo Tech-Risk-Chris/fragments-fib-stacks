@@ -1,0 +1,6 @@
+name = "Stacks"
+version = "0.1.0"
+defaultTargets = ["Stacks"]
+
+[[lean_lib]]
+name = "Stacks"
