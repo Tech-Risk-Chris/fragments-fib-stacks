@@ -1,6 +1,10 @@
 name = "Stacks"
 version = "0.1.0"
 defaultTargets = ["Stacks"]
+testDriver = "Tests"
 
 [[lean_lib]]
 name = "Stacks"
+
+[[lean_lib]]
+name = "Tests"
