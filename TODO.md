@@ -32,3 +32,20 @@ Longer notes on parked ideas are in [TODO-details.md](TODO-details.md).
       doubling identities. Truncated `Nat` subtraction in `2b - a` needs `a ≤ 2b`
       (a monotonicity lemma for `fib`); a subtraction-free form avoids it.
       Mathlib is probably not needed; revisit only if `grind` gets stuck.
+- [ ] New `Fib/Islands.lean`: the islands algorithm. A lazily filled cache of known windows
+      ("islands"), one per 10 indices, for indices up to 9999 (about 1000 islands; every query
+      is then at most 5 steps from an island). A call for `n` picks the nearest island and
+      walks up or down from it with the `Acc` step (`window`, and its inverse
+      `(a, b) ↦ (b - a, a)` for walking down). A missing island is computed first, chained
+      from the island below it, so the cache is always a prefix of the islands and the first
+      large calls fill most of it. Design notes:
+      - Pick one convention for what an island stores, e.g. island `j` holds
+        `(fib (10 * j), fib (10 * j + 1))`, to avoid off-by-one confusion.
+      - Proof obligations: the cache is `Sound` (as in `Memo`); walking down needs the
+        inverse lemmas `unwindow (window w) = w` (always) and `window (unwindow w) = w`
+        (needs `w.1 ≤ w.2`, from `fib k ≤ fib (k + 1)`); the upward walk reuses `loop_window`.
+      - Keep the cache as explicit state threaded through the calls (`StateM`), not a hidden
+        global (`IO.Ref`), or the function is no longer pure and the proofs cannot see it.
+      - Beyond the cap (n ≥ 10000), fall back to fast doubling (`Fib/Doubling.lean`).
+      - Expect small gains: at these sizes every strategy takes microseconds, so this is
+        mainly a study of the checkpoint-spacing dial between `Memo` and `Acc`.
