@@ -15,7 +15,7 @@ Every check here fails the build when it is false (unlike a plain `#eval`).
 `lake test` builds this library.
 -/
 
-open Fib Fib.Acc Fib.Stack
+open Fib Fib.Memo Fib.Acc Fib.Stack
 
 /-! ## Anchoring the spec (kernel-checked) -/
 
@@ -31,9 +31,13 @@ example : fib 20 = 6765 := by decide
 #guard fibAcc 90  == 2880067194370816120   -- last value that fits in 63 bits
 #guard fibAcc 100 == 354224848179261915075 -- exercises bignum arithmetic
 #guard fibStack 20 (2 ^ 20) == 6765
+-- naive `fib 90` would need ~2^90 calls; finishing at all shows the cache is working
+#guard fibMemo 90 == 2880067194370816120
+#guard fibMemo 1000 == fibAcc 1000
 
 /-! ## All three strategies agree (spot-checks of what the theorems prove for all `n`) -/
 
+#guard (List.range 21).all fun n => fibMemo n == fib n
 #guard (List.range 21).all fun n => fibAcc n == fib n
 #guard (List.range 21).all fun n => fibStack n (2 ^ n) == fib n
 
