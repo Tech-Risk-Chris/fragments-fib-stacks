@@ -34,6 +34,22 @@ def next : Machine → Option Machine
   | ⟨1 :: r, a⟩        => some ⟨r, a + 1⟩          -- fib 1 contributes 1
   | ⟨(k + 2) :: r, a⟩  => some ⟨k :: (k + 1) :: r, a⟩  -- "call" both children
 
+/-- `next` as a relation, one constructor per transition. The case split on `todo` is done
+    once, in `step_of_next`; the proofs below then just `cases` on a `Step`. -/
+inductive Step : Machine → Machine → Prop
+  | zero (r a)   : Step ⟨0 :: r, a⟩ ⟨r, a⟩
+  | one  (r a)   : Step ⟨1 :: r, a⟩ ⟨r, a + 1⟩
+  | two  (k r a) : Step ⟨(k + 2) :: r, a⟩ ⟨k :: (k + 1) :: r, a⟩
+
+theorem step_of_next : ∀ {m m' : Machine}, next m = some m' → Step m m'
+  | ⟨[], _⟩, _, h => by simp [next] at h
+  | ⟨0 :: r, a⟩, _, h => by
+      simp only [next, Option.some.injEq] at h; subst h; exact .zero r a
+  | ⟨1 :: r, a⟩, _, h => by
+      simp only [next, Option.some.injEq] at h; subst h; exact .one r a
+  | ⟨(k + 2) :: r, a⟩, _, h => by
+      simp only [next, Option.some.injEq] at h; subst h; exact .two k r a
+
 /-- Monadic shell around `next`. Returns whether a step was taken. -/
 def step : StateM Machine Bool := do
   match next (← get) with
@@ -65,17 +81,8 @@ theorem drive_succ_some (f : Nat) {m m' : Machine} (h : next m = some m') :
 /-- What the machine "means": finished work plus the value of all pending calls. -/
 def value (m : Machine) : Nat := m.acc + (m.todo.map fib).sum
 
-theorem next_value : ∀ {m m' : Machine}, next m = some m' → value m' = value m
-  | ⟨[], _⟩, _, h => by simp [next] at h
-  | ⟨0 :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      simp only [value, List.map_cons, List.sum_cons, fib_zero]; omega
-  | ⟨1 :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      simp only [value, List.map_cons, List.sum_cons, fib_one]; omega
-  | ⟨(k + 2) :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      simp only [value, List.map_cons, List.sum_cons, fib_add_two]; omega
+theorem next_value {m m' : Machine} (h : next m = some m') : value m' = value m := by
+  cases step_of_next h <;> simp [value, fib_add_two] <;> omega
 
 theorem drive_value : ∀ (f : Nat) (m : Machine),
     value ((drive f).run m).run.2 = value m
@@ -101,18 +108,13 @@ theorem fibStack_of_done (n fuel : Nat)
 /-- A pending `fib k` costs `2^k`: splitting it into `k` and `k+1` costs `3·2^k < 4·2^k`. -/
 def weight (m : Machine) : Nat := (m.todo.map (2 ^ ·)).sum
 
-theorem next_weight : ∀ {m m' : Machine}, next m = some m' → weight m' < weight m
-  | ⟨[], _⟩, _, h => by simp [next] at h
-  | ⟨0 :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      simp only [weight, List.map_cons, List.sum_cons, Nat.pow_zero]; omega
-  | ⟨1 :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      simp only [weight, List.map_cons, List.sum_cons, Nat.pow_one]; omega
-  | ⟨(k + 2) :: r, a⟩, _, h => by
-      simp only [next, Option.some.injEq] at h; subst h
-      have := Nat.two_pow_pos k
-      simp only [weight, List.map_cons, List.sum_cons, Nat.pow_succ]; omega
+theorem next_weight {m m' : Machine} (h : next m = some m') : weight m' < weight m := by
+  cases step_of_next h with
+  | zero r a => simp [weight]
+  | one r a => simp [weight]
+  | two k r a =>
+    have := Nat.two_pow_pos k
+    simp [weight, Nat.pow_succ]; omega
 
 theorem todo_nil_of_weight_zero : ∀ {m : Machine}, weight m = 0 → m.todo = []
   | ⟨[], _⟩, _ => rfl
