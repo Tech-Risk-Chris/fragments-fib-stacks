@@ -1,8 +1,12 @@
 # TODO
 
+Longer notes on parked ideas are in [TODO-details.md](TODO-details.md).
+
 - [ ] `Fib/Stack.lean`: add a checked variant of `fibStack` returning `Option Nat`
       (`none` when the fuel guard trips), and prove `fibStackOpt n fuel = some v → v = fib n`,
-      so a partial sum can never be returned silently.
+      so a partial sum can never be returned silently. This will touch `drive` and its
+      lemmas: a good moment to apply the parked `drive_ind` refactoring, see
+      [TODO-details.md](TODO-details.md#refactoring-proposal-an-induction-principle-for-drive-fibstacklean).
 - [ ] New `Fib/Memo.lean`: the memoized step between `Spec` and `Acc` (cache, then
       eviction analysis leading to the window of size 2). Start with the simple version:
       a table of size `n + 1` (array/vector indexed by `k`) rather than a hash map.
