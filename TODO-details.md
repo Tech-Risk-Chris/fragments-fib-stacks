@@ -32,24 +32,32 @@ theorem drive_ind (P : Nat → Machine → Machine → Prop)
       | some m' => rw [drive_succ_some f h]; exact go f m m' h _ (drive_ind P zero halt go f m')
 ```
 
-The two existing lemmas then become three cases each:
+The two existing lemmas then become three cases each. The cases are passed as *named
+arguments* (`zero`, `halt`, `go`, the names from `drive_ind`'s signature), so no comments
+are needed to say which case is which:
 
 ```lean
 theorem drive_value (f : Nat) (m : Machine) : value ((drive f).run m).run.2 = value m :=
   drive_ind (fun _ m s => value s = value m)
-    (fun _ => rfl)                                 -- zero fuel
-    (fun _ _ _ => rfl)                             -- halted
-    (fun _ _ _ h _ ih => ih.trans (next_value h))  -- step: use next_value
+    (zero := fun _ => rfl)
+    (halt := fun _ _ _ => rfl)
+    (go   := fun _ _ _ h _ ih => ih.trans (next_value h))
     f m
 
 theorem drive_done (f : Nat) (m : Machine) (hw : weight m ≤ f) :
     ((drive f).run m).run.2.todo = [] :=
   drive_ind (fun f m s => weight m ≤ f → s.todo = [])
-    (fun m hw => todo_nil_of_weight_zero (by omega))
-    (fun _ _ hn _ => todo_nil_of_next_none hn)
-    (fun _ _ _ hn _ ih hw => ih (by have := next_weight hn; omega))
+    (zero := fun _ hw => todo_nil_of_weight_zero (by omega))
+    (halt := fun _ _ hn _ => todo_nil_of_next_none hn)
+    (go   := fun _ _ _ hn _ ih hw => ih (by have := next_weight hn; omega))
     f m hw
 ```
+
+**Style note.** An alternative is a tactic block with one `case` per obligation
+(`refine drive_ind P ?zero ?halt ?go f m` followed by `case zero => …`), which lets each case
+name its variables where they are used. Named arguments are preferred here as the more
+conventional Lean 4 style; the `case` form reads better when a case needs several lines.
+Binders inside each case remain positional in both styles.
 
 ### Why not now
 
